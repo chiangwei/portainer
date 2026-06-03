@@ -1,0 +1,23 @@
+services:
+ embedding:
+    container_name: embedding
+    image: ${REGISTRY}/ai-cognitive-engine/zsk_embedding_cd8cc8:20250701145031
+    restart: always
+    ports:
+      - "${HOST_PORT}:8071"
+    volumes:
+      - /dev/shm:/dev/shm
+    deploy: 
+      resources: 
+        reservations: 
+          devices: 
+            - driver: nvidia 
+              device_ids: ["${GPU_ID}"] 
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8071/health || exit 1"]
+      interval: 30s
+      retries: 3
+      start_period: 30s
+      timeout: 10s
+
