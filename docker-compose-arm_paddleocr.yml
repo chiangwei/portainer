@@ -1,0 +1,24 @@
+services:
+  paddleocr:
+    container_name: paddleocr
+    image: ${REGISTRY}/intelligent-egineering-hbox2/arm-910b/paddleocr:20250818
+    restart: always
+    working_dir: /src
+    ports:
+      - "${HOST_PORT}:${HOST_PORT}"
+    shm_size: 12g
+    privileged: true
+    environment:
+      - ASCEND_RT_VISIBLE_DEVICES=${NPU_ID}
+      - PORT=${HOST_PORT}
+      - WORKERS=${WORKERS}
+    volumes:
+      - /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro
+      - /usr/local/dcmi:/usr/local/dcmi:ro
+      - /usr/local/bin/npu-smi:/usr/local/bin/npu-smi:ro
+      - /usr/local/sbin/:/usr/local/sbin:ro
+    devices:
+      - /dev/davinci1
+      - /dev/davinci_manager
+      - /dev/hisi_hdc
+      - /dev/devmm_svm

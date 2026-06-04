@@ -1,0 +1,29 @@
+services:
+  rerank:
+    container_name: rerank
+    image: ${REGISTRY}/intelligent-egineering-hbox2/arm-910b/zsk-embedding:20250709
+    restart: always
+    network_mode: host
+    shm_size: 20g
+    privileged: true
+    environment:
+      - ASCEND_RT_VISIBLE_DEVICES=${NPU_ID}
+      - ROUTER_PORT=${HOST_PORT}
+      - MODEL_TYPE=rank
+    volumes:
+      - /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro
+      - /usr/local/dcmi:/usr/local/dcmi:ro
+      - /usr/local/bin/npu-smi:/usr/local/bin/npu-smi:ro
+      - /usr/local/sbin/:/usr/local/sbin:ro
+    devices:
+      - /dev/davinci1
+      - /dev/davinci_manager
+      - /dev/hisi_hdc
+      - /dev/devmm_svm
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:${HOST_PORT}/health || exit 1"]
+      interval: 60s
+      retries: 3
+      start_period: 30s
+      timeout: 10s
+

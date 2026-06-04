@@ -1,0 +1,36 @@
+services:
+  qwen3-32b:
+    container_name: qwen3-32b
+    image: ${REGISTRY}/intelligent-egineering-hbox2/ifs-vllm-ascend-arm:v0.3.2.1
+    ports:
+      - "${HOST_PORT}:8000"
+    restart: always
+    shm_size: 96g
+    privileged: true
+    environment:
+      - MODEL_NAME=qwen3
+      - MODEL_FORMAT=pytorch
+      - MODEL_SIZE=32
+      - INFERENCE_ID=qwen3
+      - MAX_MODEL_LEN=${MAX_MODEL_LEN}
+      - GPU_MEMORY_UTILIZATION=${GPU_MEMORY_UTIL}
+      - ASCEND_VISIBLE_DEVICES=${NPU_ID}
+      - ASCEND_RT_VISIBLE_DEVICES=${NPU_ID}
+    volumes:
+      - /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro
+      - /usr/local/dcmi:/usr/local/dcmi:ro
+      - /usr/local/bin/npu-smi:/usr/local/bin/npu-smi:ro
+      - /usr/local/sbin/:/usr/local/sbin:ro
+      - ${MODEL_PATH}:/llm-cache/cache/qwen3-pytorch-32b
+    devices:
+      - /dev/davinci1
+      - /dev/davinci_manager
+      - /dev/hisi_hdc
+      - /dev/devmm_svm
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 30s
+      retries: 3
+      start_period: 30s
+      timeout: 10s
+

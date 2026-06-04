@@ -1,0 +1,36 @@
+services:
+  qwen2.5-vl:
+    container_name: qwen2.5-vl
+    image: ${REGISTRY}/intelligent-egineering-hbox2/ifs-xinference:v0.16.5
+    restart: always
+    ports:
+      - "${HOST_PORT}:8000"
+    volumes:
+      - ${MODEL_PATH}:/qwen2.5-vl-instruct-pytorch-7b
+    command:
+      - vllm
+      - serve
+      - /qwen2.5-vl-instruct-pytorch-7b
+      - --max-model-len
+      - ${MAX_MODEL_LEN}
+      - --served-model-name
+      - qwen2.5-vl-instruct
+      - --gpu-memory-utilization
+      - ${GPU_MEM_UTIL}
+      - --limit-mm-per-prompt
+      - '{"images":10}'
+    shm-size: 8G
+    deploy: 
+      resources: 
+        reservations: 
+          devices: 
+            - driver: nvidia 
+              device_ids: ["${GPU_ID}"] 
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 30s
+      retries: 10 
+      start_period: 30s
+      timeout: 2s
+

@@ -1,0 +1,20 @@
+services:
+  cosyvoice:
+    container_name: cosyvoice
+    image: ${REGISTRY}/intelligent-egineering-hbox2/x86-nvidia/cosyvoice-tts:20251017
+    restart: always
+    ports:
+      - "${HOST_PORT}:3000"
+    shm-size: 8G
+    environment:
+      - SERVICE__HTTP__PORT=3000
+      - SERVICE__WORKERS=${WORKERS}
+      - SERVICE__TRAFFIC__TIMEOUT=600
+      - BENTO_MODEL_HUB=/model
+    deploy: 
+      resources: 
+        reservations: 
+          devices: 
+            - driver: nvidia 
+              device_ids: ["${GPU_ID}"] 
+              capabilities: [gpu]

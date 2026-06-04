@@ -1,5 +1,5 @@
 services:
- embedding:
+  embedding:
     container_name: embedding
     image: ${REGISTRY}/ai-cognitive-engine/zsk_embedding_cd8cc8:20250701145031
     restart: always

@@ -1,0 +1,30 @@
+services:
+  qwen3-32b:
+    container_name: qwen3-32b
+    image: ${REGISTRY}/intelligent-egineering-hbox2/ifs-xinference:v0.16.5
+    restart: always
+    ports:
+      - "${HOST_PORT}:9997"
+    volumes:
+      - ${MODEL_PATH}:/llm-cache/cache/qwen3-pytorch-32b
+    environment:
+      - MODEL_NAME=qwen3
+      - MODEL_SIZE=32
+      - MODEL_FORMAT=pytorch
+      - MAX_MODEL_LEN=${MAX_MODEL_LEN}
+      - GPU_MEMORY_UTILIZATION=${GPU_MEMORY_UTIL}
+    shm-size: 80G
+    deploy: 
+      resources: 
+        reservations: 
+          devices: 
+            - driver: nvidia 
+              device_ids: ["${GPU_ID}"] 
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9997/v1/models/qwen3 || exit 1"]
+      interval: 30s
+      retries: 10 
+      start_period: 30s
+      timeout: 2s
+

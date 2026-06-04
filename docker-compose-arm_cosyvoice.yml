@@ -1,0 +1,24 @@
+services:
+  cosyvoice:
+    container_name: cosyvoice
+    image: ${REGISTRY}/intelligent-egineering-hbox2/arm-910b/cosyvoice-tts:20251021
+    restart: always
+    network_mode: host
+    working_dir: /src
+    shm_size: 6g
+    privileged: true
+    environment:
+      - ASCEND_RT_VISIBLE_DEVICES=${NPU_ID}
+      - SERVICE__HTTP__PORT=${HOST_PORT}
+      - SERVICE__WORKERS=${WORKERS}
+      - SERVICE__TRAFFIC__TIMEOUT=600
+    volumes:
+      - /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro
+      - /usr/local/dcmi:/usr/local/dcmi:ro
+      - /usr/local/bin/npu-smi:/usr/local/bin/npu-smi:ro
+      - /usr/local/sbin/:/usr/local/sbin:ro
+    devices:
+      - /dev/davinci1
+      - /dev/davinci_manager
+      - /dev/hisi_hdc
+      - /dev/devmm_svm

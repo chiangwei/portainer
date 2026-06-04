@@ -1,0 +1,18 @@
+services:
+  paddleocr:
+    container_name: paddleocr
+    image: ${REGISTRY}/intelligent-egineering-hbox2/paddleocr:nvidia-V5-25080115
+    restart: always
+    ports:
+      - "${HOST_PORT}:9827"
+    shm-size: 8G
+    environment:
+      - PORT=9827
+      - WORKERS=${WORKERS}
+    deploy: 
+      resources: 
+        reservations: 
+          devices: 
+            - driver: nvidia 
+              device_ids: ["${GPU_ID}"] 
+              capabilities: [gpu]

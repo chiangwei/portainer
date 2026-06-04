@@ -1,0 +1,19 @@
+services:
+  paraformer:
+    container_name: paraformer
+    image: ${REGISTRY}/intelligent-egineering-hbox2/x86-nvidia/paraformer-asr:20251106
+    restart: always
+    ports:
+      - "${HOST_PORT}:3000"
+    shm-size: 8G
+    environment:
+      - SERVICE__HTTP__PORT=3000
+      - SERVICE__WORKERS=${WORKERS}
+      - SERVICE__TRAFFIC__TIMEOUT=600
+    deploy: 
+      resources: 
+        reservations: 
+          devices: 
+            - driver: nvidia 
+              device_ids: ["${GPU_ID}"] 
+              capabilities: [gpu]
